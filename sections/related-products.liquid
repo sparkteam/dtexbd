@@ -10,6 +10,12 @@
     --fp-line: rgba(14, 77, 34, 0.14);
   }
 
+  #shopify-section-{{ section.id }},
+  #shopify-section-{{ section.id }} .fp-section {
+    width: 100%;
+    max-width: 100%;
+  }
+
   #shopify-section-{{ section.id }} .fp-section {
     background: #ffffff;
     padding-top: {{ section.settings.padding_top }}px;
@@ -17,9 +23,18 @@
   }
 
   #shopify-section-{{ section.id }} .fp-container {
-    max-width: 1400px;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--page-width);
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 1.5rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .fp-container {
+      padding: 0 5rem;
+    }
   }
 
   #shopify-section-{{ section.id }} .fp-heading {
@@ -69,6 +84,30 @@
     #shopify-section-{{ section.id }} .fp-grid {
       grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    #shopify-section-{{ section.id }} .fp-info {
+      padding: 10px 10px 12px;
+    }
+
+    #shopify-section-{{ section.id }} .fp-title {
+      font-size: 13px;
+    }
+
+    #shopify-section-{{ section.id }} .fp-price {
+      font-size: 14px;
+    }
+
+    #shopify-section-{{ section.id }} .fp-compare {
+      font-size: 12px;
+    }
+
+    #shopify-section-{{ section.id }} .fp-sale-badge,
+    #shopify-section-{{ section.id }} .fp-sold-badge {
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      padding: 5px 8px;
     }
   }
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product description — prices removed (preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f7f5f0;
+      color: #172117;
+      font-family: Questrial, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .preview-flag {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 16px;
+      background: #172117;
+      color: #f4efe6;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .meta { color: #5c635c; margin-bottom: 28px; font-size: 14px; }
+  .meta a { color: #172117; }
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #e4dfd4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid #e4dfd4;
+    }
+    .panel-head.before { background: #fff4f4; color: #8b2020; }
+    .panel-head.after { background: #f0faf2; color: #1f6b35; }
+    .rte {
+      padding: 18px 20px 24px;
+    }
+    .rte h2 { font-size: 20px; margin: 0 0 12px; }
+    .rte h3 { font-size: 16px; margin: 20px 0 8px; }
+    .rte ul { margin: 8px 0; padding-left: 1.2em; }
+    .rte p { margin: 0 0 12px; }
+    .highlight { background: #ffe9a8; padding: 0 2px; border-radius: 2px; }
+    .stats {
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: #fff;
+      border: 1px solid #e4dfd4;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .stats strong { color: #172117; }
+    details summary { cursor: pointer; font-weight: 600; margin: 12px 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="preview-flag">
+    Cursor desktop preview — not published. Review here before Shopify product descriptions are updated.
+  </div>
+  <div class="wrap">
+    <h1>Description prices removed</h1>
+    <p class="meta">
+      Example product:
+      <a href="https://dtex.com.bd/products/waffle-curtain-29" target="_blank" rel="noopener">waffle-curtain-29 (DC-135)</a>
+      · Store scan: <strong>97 of 119</strong> products had inline sale prices in the description (English + Bengali).
+      Delivery charges (৳80 / ৳130) are kept.
+    </p>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-head before">Before (live now)</div>
+        <div class="rte">
+          <h2>Pink Multicolour Floral Print Waffle Curtain – Price in Bangladesh</h2>
+          <p>A pink-dominant print with small multicolour flowers and paisley details gives this panel a festive feel. It is lovely for bedrooms and guest rooms. <span class="highlight">Price: ৳380 (regular ৳450).</span></p>
+          <h3>Key Features</h3>
+          <ul>
+            <li><strong>Design:</strong> Pink Multicolour Floral Print on a waffle curtain panel</li>
+            <li><strong>Size:</strong> 7 ft × 4 ft</li>
+          </ul>
+          <h3>Delivery &amp; Payment</h3>
+          <ul>
+            <li>Delivery charge: Inside Dhaka ৳80, Outside Dhaka ৳130</li>
+          </ul>
+          <details>
+            <summary>বাংলায় পড়ুন</summary>
+            <p>গোলাপি প্রধান প্রিন্টে ছোট বহুরঙা ফুল — উৎসবমুখর অনুভূতি। <span class="highlight">দাম ৳৩৮০ (রেগুলার ৳৪৫০)।</span></p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head after">After (proposed)</div>
+        <div class="rte">
+          <h2>Pink Multicolour Floral Print Waffle Curtain</h2>
+          <p>A pink-dominant print with small multicolour flowers and paisley details gives this panel a festive feel. It is lovely for bedrooms and guest rooms.</p>
+          <h3>Key Features</h3>
+          <ul>
+            <li><strong>Design:</strong> Pink Multicolour Floral Print on a waffle curtain panel</li>
+            <li><strong>Size:</strong> 7 ft × 4 ft</li>
+          </ul>
+          <h3>Delivery &amp; Payment</h3>
+          <ul>
+            <li>Delivery charge: Inside Dhaka ৳80, Outside Dhaka ৳130</li>
+          </ul>
+          <details>
+            <summary>বাংলায় পড়ুন</summary>
+            <p>গোলাপি প্রধান প্রিন্টে ছোট বহুরঙা ফুল — উৎসবমুখর অনুভূতি।</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <p><strong>What is stripped:</strong> “– Price in Bangladesh” in headings; English <code>Price: ৳… (regular ৳…)</code>; Bengali <code>দাম ৳… (রেগুলার ৳…)</code>.</p>
+      <p><strong>What stays:</strong> Variant price on the product page, delivery fee lines, and marketing phrases like “fair prices”.</p>
+      <p><strong>Next step:</strong> If this looks good, reply <em>publish</em> in Cursor chat — I will push all <strong>97</strong> cleaned descriptions to Shopify Admin (live site).</p>
+    </div>
+  </div>
+</body>
+</html>
