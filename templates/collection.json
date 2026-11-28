@@ -9,10 +9,94 @@
  */
 {
   "sections": {
+    "dtex-hero": {
+      "type": "dtex-collection-hero",
+      "blocks": {
+        "dch-breadcrumb": {
+          "type": "breadcrumb",
+          "settings": {
+            "show": true,
+            "menu": "main-menu",
+            "home_label": "Home",
+            "add_schema": true
+          }
+        },
+        "dch-title": {
+          "type": "title",
+          "settings": {
+            "use_collection_title": true,
+            "custom_title": "",
+            "show_underline": true
+          }
+        },
+        "dch-intro": {
+          "type": "intro",
+          "settings": {
+            "custom_intro": "Textured waffle curtains (porda) in floral, damask and solid colours – 7 × 4 ft panels with metal eyelets from ৳350 (Big Discount) with Cash on Delivery.",
+            "use_metafield": true,
+            "use_description": true,
+            "fallback_words": 26,
+            "empty_hint": "Add intro text or enable metafield / description."
+          }
+        },
+        "dch-count": {
+          "type": "product_count",
+          "settings": {
+            "show": true,
+            "count_label": "products"
+          }
+        },
+        "dch-cards": {
+          "type": "product_cards",
+          "settings": {
+            "source": "collection",
+            "card_count": "4",
+            "rotate": true,
+            "show_price": false
+          }
+        }
+      },
+      "block_order": [
+        "dch-breadcrumb",
+        "dch-title",
+        "dch-intro",
+        "dch-count",
+        "dch-cards"
+      ],
+      "settings": {
+        "border_color": "#ffffff",
+        "border_w": 6,
+        "card_h": 220,
+        "card_h_mobile": 130,
+        "focus_y": 50,
+        "bg_start": "#eef8f1",
+        "bg_end": "#fff1e8",
+        "text": "#1f3b2c",
+        "accent": "#2e9e4f",
+        "accent2": "#f26a21",
+        "title_size": 36,
+        "title_size_mobile": 24,
+        "hero_h": 300,
+        "max_width": 1400,
+        "menu": "main-menu",
+        "show_breadcrumb": true,
+        "home_label": "Home",
+        "fallback_intro": "",
+        "fallback_words": 26,
+        "show_count": true,
+        "count_label": "products",
+        "card_count": "4",
+        "rotate": true,
+        "show_price": false,
+        "breadcrumb_schema": true
+      }
+    },
     "banner": {
       "type": "main-collection-banner",
+      "disabled": true,
       "settings": {
         "show_collection_description": true,
+        "custom_description": "",
         "show_collection_image": true,
         "desc_size": 15,
         "image_radius": 8,
@@ -26,8 +110,7 @@
         "padding_top": 60,
         "padding_bottom": 60,
         "color_scheme": "scheme-1"
-      },
-      "disabled": true
+      }
     },
     "product-grid": {
       "type": "main-collection-product-grid",
@@ -115,80 +198,24 @@
       "name": "Modern Product Grid Mush",
       "settings": {}
     },
-    "dtex-hero": {
-      "type": "dtex-collection-hero",
-      "blocks": {
-        "dch-breadcrumb": {
-          "type": "breadcrumb",
-          "settings": {
-            "show": true,
-            "menu": "main-menu",
-            "home_label": "Home",
-            "add_schema": true
-          }
-        },
-        "dch-title": {
-          "type": "title",
-          "settings": {
-            "use_collection_title": true,
-            "custom_title": "",
-            "show_underline": true
-          }
-        },
-        "dch-intro": {
-          "type": "intro",
-          "settings": {
-            "custom_intro": "",
-            "use_metafield": true,
-            "use_description": true,
-            "fallback_words": 26,
-            "empty_hint": "Add intro text or enable metafield / description."
-          }
-        },
-        "dch-count": {
-          "type": "product_count",
-          "settings": {
-            "show": true,
-            "count_label": "products"
-          }
-        },
-        "dch-cards": {
-          "type": "product_cards",
-          "settings": {
-            "source": "collection",
-            "card_count": "4",
-            "rotate": true,
-            "show_price": false
-          }
-        }
-      },
-      "block_order": [
-        "dch-breadcrumb",
-        "dch-title",
-        "dch-intro",
-        "dch-count",
-        "dch-cards"
-      ],
+    "dtex-seo-text": {
+      "type": "dtex-collection-content",
       "settings": {
-        "border_color": "#ffffff",
-        "border_w": 6,
-        "card_h": 220,
-        "card_h_mobile": 130,
-        "focus_y": 50,
-        "bg_start": "#eef8f1",
-        "bg_end": "#fff1e8",
+        "show_description": true,
+        "fallback_to_description": true,
+        "bn_label": "বাংলায় পড়ুন",
+        "show_faq": true,
+        "faq_heading": "Frequently Asked Questions",
+        "faq_schema": true,
+        "bg": "#f3fbf6",
+        "open_bg": "#fff1e8",
         "text": "#1f3b2c",
         "accent": "#2e9e4f",
         "accent2": "#f26a21",
-        "title_size": 36,
-        "title_size_mobile": 24,
-        "hero_h": 300,
-        "max_width": 1400
+        "max_width": 980,
+        "pad_top": 48,
+        "pad_bottom": 56
       }
-    },
-    "dtex-seo-text": {
-      "type": "dtex-collection-content",
-      "settings": {}
     }
   },
   "order": [
