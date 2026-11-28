@@ -1,11 +1,16 @@
 {%- comment -%}
-  DTex BD – thin collection hero v2 (draft).
-  Left: breadcrumb, H1 (collection title), short intro (metafield custom.hero_intro, fallback collection description).
-  Right (v3): 3-4 clickable product photo cards from this collection in a fanned, overlapping row
-  (slight alternating tilt, rounded corners, white frame, soft shadow). Each card links to its product.
+  DTex BD – collection hero (theme editor blocks).
+  Click each block in Customize: breadcrumb, title, intro, product count, product cards.
 {%- endcomment -%}
 {%- liquid
-  assign menu = linklists[section.settings.menu]
+  assign cards_block = section.blocks | where: 'type', 'product_cards' | first
+  assign card_blocks = section.blocks | where: 'type', 'card'
+  assign crumb_block = section.blocks | where: 'type', 'breadcrumb' | first
+  assign menu_handle = section.settings.menu
+  if crumb_block != blank and crumb_block.settings.menu != blank
+    assign menu_handle = crumb_block.settings.menu
+  endif
+  assign menu = linklists[menu_handle]
   assign parent_title = blank
   assign parent_url = blank
   for link in menu.links
@@ -21,21 +26,37 @@
     endif
   endfor
 
-  assign intro = collection.metafields.custom.hero_intro.value
-  if intro == blank
-    assign intro = section.settings.fallback_intro
-  endif
-  if intro == blank
-    assign intro = collection.description | strip_html | truncatewords: section.settings.fallback_words
+  assign card_max = 4
+  assign card_rotate = true
+  assign card_show_price = false
+  assign card_source = 'collection'
+  if cards_block != blank
+    assign card_max = cards_block.settings.card_count | plus: 0
+    assign card_rotate = cards_block.settings.rotate
+    assign card_show_price = cards_block.settings.show_price
+    assign card_source = cards_block.settings.source
+  elsif section.blocks.size == 0
+    assign card_max = section.settings.card_count | plus: 0
+    assign card_rotate = section.settings.rotate
+    assign card_show_price = section.settings.show_price
   endif
 
-  assign card_max = section.settings.card_count | plus: 0
   assign slide_count = 0
-  for p in collection.products limit: 12
-    if p.featured_image and slide_count < card_max
-      assign slide_count = slide_count | plus: 1
-    endif
-  endfor
+  if card_source == 'manual' and card_blocks.size > 0
+    for b in card_blocks
+      if slide_count < card_max
+        if b.settings.product != blank or b.settings.image != blank
+          assign slide_count = slide_count | plus: 1
+        endif
+      endif
+    endfor
+  else
+    for p in collection.products limit: 12
+      if p.featured_image and slide_count < card_max
+        assign slide_count = slide_count | plus: 1
+      endif
+    endfor
+  endif
 -%}
 {%- style -%}
   #DchHero-{{ section.id }} {
@@ -56,58 +77,164 @@
   }
 {%- endstyle -%}
 
-<div id="DchHero-{{ section.id }}" class="dch{% unless section.settings.rotate %} dch--flat{% endunless %}" role="region" aria-label="{{ collection.title | escape }}">
+<div id="DchHero-{{ section.id }}" class="dch{% unless card_rotate %} dch--flat{% endunless %}" role="region" aria-label="{{ collection.title | escape }}">
   <div class="dch__frame{% if slide_count == 0 %} dch__frame--noimg{% endif %}">
     <div class="dch__panel">
       <div class="dch__text">
-        {%- if section.settings.show_breadcrumb -%}
-          <nav class="dch__crumbs" aria-label="Breadcrumb">
-            <a href="{{ routes.root_url }}">{{ section.settings.home_label }}</a>
-            {%- if parent_title != blank and parent_url != collection.url -%}
-              <span class="dch__sep" aria-hidden="true">›</span><a href="{{ parent_url }}">{{ parent_title }}</a>
-            {%- endif -%}
-            <span class="dch__sep" aria-hidden="true">›</span><span class="dch__here" aria-current="page">{{ collection.title }}</span>
-          </nav>
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'breadcrumb' -%}
+                {%- if block.settings.show -%}
+                  <nav class="dch__crumbs" aria-label="Breadcrumb" {{ block.shopify_attributes }}>
+                    <a href="{{ routes.root_url }}">{{ block.settings.home_label }}</a>
+                    {%- if parent_title != blank and parent_url != collection.url -%}
+                      <span class="dch__sep" aria-hidden="true">›</span><a href="{{ parent_url }}">{{ parent_title }}</a>
+                    {%- endif -%}
+                    <span class="dch__sep" aria-hidden="true">›</span><span class="dch__here" aria-current="page">{{ collection.title }}</span>
+                  </nav>
+                {%- else -%}
+                  <div {{ block.shopify_attributes }} hidden></div>
+                {%- endif -%}
+
+              {%- when 'title' -%}
+                {%- liquid
+                  assign hero_title = collection.title
+                  if block.settings.custom_title != blank
+                    assign hero_title = block.settings.custom_title
+                  elsif block.settings.use_collection_title == false
+                    assign hero_title = block.settings.custom_title | default: collection.title
+                  endif
+                -%}
+                <h1 class="dch__title{% unless block.settings.show_underline %} dch__title--plain{% endunless %}" {{ block.shopify_attributes }}>{{ hero_title }}</h1>
+
+              {%- when 'intro' -%}
+                {%- liquid
+                  assign intro = blank
+                  if block.settings.custom_intro != blank
+                    assign intro = block.settings.custom_intro
+                  elsif block.settings.use_metafield and collection.metafields.custom.hero_intro.value != blank
+                    assign intro = collection.metafields.custom.hero_intro.value
+                  elsif block.settings.use_description
+                    assign intro = collection.description | strip_html | truncatewords: block.settings.fallback_words
+                  endif
+                -%}
+                {%- if intro != blank -%}
+                  <p class="dch__intro" {{ block.shopify_attributes }}>{{ intro | escape | newline_to_br }}</p>
+                {%- else -%}
+                  <p class="dch__intro dch__intro--empty" {{ block.shopify_attributes }}><span class="dch__placeholder">{{ block.settings.empty_hint }}</span></p>
+                {%- endif -%}
+
+              {%- when 'product_count' -%}
+                {%- if block.settings.show -%}
+                  <span class="dch__count" {{ block.shopify_attributes }}>{{ collection.products_count }} {{ block.settings.count_label }}</span>
+                {%- else -%}
+                  <span class="visually-hidden" {{ block.shopify_attributes }} aria-hidden="true"></span>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- comment -%} Legacy: no blocks (section settings only) {%- endcomment -%}
+          {%- liquid
+            assign intro = collection.metafields.custom.hero_intro.value
+            if intro == blank
+              assign intro = section.settings.fallback_intro
+            endif
+            if intro == blank
+              assign intro = collection.description | strip_html | truncatewords: section.settings.fallback_words
+            endif
+          -%}
+          {%- if section.settings.show_breadcrumb -%}
+            <nav class="dch__crumbs" aria-label="Breadcrumb">
+              <a href="{{ routes.root_url }}">{{ section.settings.home_label }}</a>
+              {%- if parent_title != blank and parent_url != collection.url -%}
+                <span class="dch__sep" aria-hidden="true">›</span><a href="{{ parent_url }}">{{ parent_title }}</a>
+              {%- endif -%}
+              <span class="dch__sep" aria-hidden="true">›</span><span class="dch__here" aria-current="page">{{ collection.title }}</span>
+            </nav>
+          {%- endif -%}
+          <h1 class="dch__title">{{ collection.title }}</h1>
+          {%- if intro != blank -%}<p class="dch__intro">{{ intro | escape | newline_to_br }}</p>{%- endif -%}
+          {%- if section.settings.show_count -%}<span class="dch__count">{{ collection.products_count }} {{ section.settings.count_label }}</span>{%- endif -%}
         {%- endif -%}
-        <h1 class="dch__title">{{ collection.title }}</h1>
-        {%- if intro != blank -%}<p class="dch__intro">{{ intro | escape | newline_to_br }}</p>{%- endif -%}
-        {%- if section.settings.show_count -%}<span class="dch__count">{{ collection.products_count }} {{ section.settings.count_label }}</span>{%- endif -%}
       </div>
     </div>
 
     {%- if slide_count > 0 -%}
-    <div class="dch__media">
-      <ul class="dch__cards" role="list" aria-label="{{ collection.title | escape }}">
-        {%- assign n = 0 -%}
-        {%- for p in collection.products limit: 12 -%}
-          {%- if p.featured_image and n < card_max -%}
-            {%- assign img_alt = p.title -%}
-            <li class="dch__card-item">
-              <a class="dch__card" href="{{ p.url }}" title="{{ p.title | escape }}">
-                {%- if n < 2 -%}
-                  {{ p.featured_image | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: img_alt, class: 'dch__img', fetchpriority: 'high' }}
-                {%- else -%}
-                  {{ p.featured_image | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: img_alt, class: 'dch__img', loading: 'lazy' }}
+      <div class="dch__media"{% if cards_block %} {{ cards_block.shopify_attributes }}{% endif %}>
+        <ul class="dch__cards" role="list" aria-label="{{ collection.title | escape }}">
+          {%- assign n = 0 -%}
+          {%- if card_source == 'manual' and card_blocks.size > 0 -%}
+            {%- for b in card_blocks -%}
+              {%- if n < card_max -%}
+                {%- liquid
+                  assign card_href = b.settings.link
+                  assign card_img = b.settings.image
+                  assign card_alt = b.settings.image.alt | default: 'Collection highlight'
+                  assign card_price = blank
+                  if b.settings.product != blank
+                    assign card_href = b.settings.product.url
+                    assign card_img = b.settings.product.featured_image
+                    assign card_alt = b.settings.product.title
+                    assign card_price = b.settings.product.price
+                  endif
+                -%}
+                {%- if card_img != blank -%}
+                  <li class="dch__card-item" {{ b.shopify_attributes }}>
+                    <a class="dch__card" href="{{ card_href | default: '#' }}" title="{{ card_alt | escape }}">
+                      {%- if n < 2 -%}
+                        {{ card_img | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: card_alt, class: 'dch__img', fetchpriority: 'high' }}
+                      {%- else -%}
+                        {{ card_img | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: card_alt, class: 'dch__img', loading: 'lazy' }}
+                      {%- endif -%}
+                      {%- if card_show_price and card_price != blank -%}<span class="dch__price">{{ card_price | money_without_trailing_zeros }}</span>{%- endif -%}
+                    </a>
+                  </li>
+                  {%- assign n = n | plus: 1 -%}
                 {%- endif -%}
-                {%- if section.settings.show_price -%}<span class="dch__price">{{ p.price | money_without_trailing_zeros }}</span>{%- endif -%}
-              </a>
-            </li>
-            {%- assign n = n | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for p in collection.products limit: 12 -%}
+              {%- if p.featured_image and n < card_max -%}
+                {%- assign img_alt = p.title -%}
+                <li class="dch__card-item">
+                  <a class="dch__card" href="{{ p.url }}" title="{{ p.title | escape }}">
+                    {%- if n < 2 -%}
+                      {{ p.featured_image | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: img_alt, class: 'dch__img', fetchpriority: 'high' }}
+                    {%- else -%}
+                      {{ p.featured_image | image_url: width: 600 | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 240px, 120px', alt: img_alt, class: 'dch__img', loading: 'lazy' }}
+                    {%- endif -%}
+                    {%- if card_show_price -%}<span class="dch__price">{{ p.price | money_without_trailing_zeros }}</span>{%- endif -%}
+                  </a>
+                </li>
+                {%- assign n = n | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
           {%- endif -%}
-        {%- endfor -%}
-      </ul>
-    </div>
+        </ul>
+      </div>
+    {%- elsif cards_block -%}
+      <div class="dch__media dch__media--empty" {{ cards_block.shopify_attributes }}></div>
     {%- endif -%}
   </div>
 </div>
 
-{%- if section.settings.breadcrumb_schema -%}
+{%- liquid
+  assign schema_on = section.settings.breadcrumb_schema
+  assign home_for_schema = section.settings.home_label
+  if crumb_block != blank
+    assign home_for_schema = crumb_block.settings.home_label
+    assign schema_on = crumb_block.settings.add_schema
+  endif
+-%}
+{%- if schema_on -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": {{ section.settings.home_label | json }}, "item": {{ shop.url | append: routes.root_url | json }} }
+    { "@type": "ListItem", "position": 1, "name": {{ home_for_schema | json }}, "item": {{ shop.url | append: routes.root_url | json }} }
     {%- assign pos = 2 -%}
     {%- if parent_title != blank and parent_url != collection.url -%},
     { "@type": "ListItem", "position": 2, "name": {{ parent_title | json }}, "item": {{ shop.url | append: parent_url | json }} }
@@ -132,7 +259,10 @@
   .dch__sep { color: var(--dch-accent2, #f26a21); }
   .dch__title { font-size: var(--dch-title, 36px); line-height: 1.15; margin: 0 0 10px; color: var(--dch-text, #1f3b2c); font-weight: 800; letter-spacing: -.01em; }
   .dch__title::after { content: ""; display: block; width: 56px; height: 4px; border-radius: 4px; margin-top: 10px; background: var(--dch-accent2, #f26a21); }
+  .dch__title--plain::after { display: none; }
   .dch__intro { font-size: 15px; line-height: 1.6; margin: 0; }
+  .dch__intro--empty { opacity: .55; font-style: italic; }
+  .dch__placeholder { font-size: 14px; }
   .dch__count { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--dch-accent, #2e9e4f); background: #fff; border: 1px solid rgba(46,158,79,.25); border-radius: 999px; padding: 4px 12px; }
 
   .dch__media { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 16px 24px; }
@@ -179,26 +309,14 @@
   "name": "DTex collection hero",
   "class": "section-dtex-collection-hero",
   "settings": [
-    { "type": "header", "content": "Content" },
-    { "type": "paragraph", "content": "Title = collection title. Short intro = collection metafield 'Hero intro' (Admin › Products › Collections › edit collection › Metafields). Cards = first products of the collection; each card opens its product page." },
-    { "type": "link_list", "id": "menu", "label": "Menu used for breadcrumb parent", "default": "main-menu" },
-    { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true },
-    { "type": "text", "id": "home_label", "label": "Breadcrumb home label", "default": "Home" },
-    { "type": "textarea", "id": "fallback_intro", "label": "Fallback intro (used only when the collection has no Hero intro)" },
-    { "type": "range", "id": "fallback_words", "label": "Fallback: words from collection description", "min": 10, "max": 50, "step": 2, "default": 26 },
-    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
-    { "type": "text", "id": "count_label", "label": "Product count label", "default": "products" },
-    { "type": "checkbox", "id": "breadcrumb_schema", "label": "Add BreadcrumbList structured data", "default": true },
-    { "type": "header", "content": "Product cards (right side)" },
-    { "type": "select", "id": "card_count", "label": "Number of product cards", "options": [{ "value": "3", "label": "3" }, { "value": "4", "label": "4" }], "default": "4" },
-    { "type": "checkbox", "id": "rotate", "label": "Tilt cards (fanned look)", "default": true },
+    { "type": "paragraph", "content": "Click each block on the page (breadcrumb, title, intro, count, cards) to edit that part. Colours and sizes are below." },
+    { "type": "header", "content": "Product cards (style)" },
     { "type": "color", "id": "border_color", "label": "Card frame colour", "default": "#ffffff" },
     { "type": "range", "id": "border_w", "label": "Card frame thickness", "min": 0, "max": 12, "step": 1, "unit": "px", "default": 6 },
     { "type": "range", "id": "card_h", "label": "Card height (desktop)", "min": 160, "max": 280, "step": 10, "unit": "px", "default": 220 },
     { "type": "range", "id": "card_h_mobile", "label": "Card height (mobile)", "min": 100, "max": 200, "step": 10, "unit": "px", "default": 130 },
     { "type": "range", "id": "focus_y", "label": "Photo focus (0 = top, 100 = bottom)", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
-    { "type": "checkbox", "id": "show_price", "label": "Show small price tag on cards", "default": false },
-    { "type": "header", "content": "Style" },
+    { "type": "header", "content": "Layout & colours" },
     { "type": "color", "id": "bg_start", "label": "Background (left)", "default": "#eef8f1" },
     { "type": "color", "id": "bg_end", "label": "Background (right)", "default": "#fff1e8" },
     { "type": "color", "id": "text", "label": "Text", "default": "#1f3b2c" },
@@ -207,9 +325,100 @@
     { "type": "range", "id": "title_size", "label": "Title size (desktop)", "min": 24, "max": 52, "step": 1, "unit": "px", "default": 36 },
     { "type": "range", "id": "title_size_mobile", "label": "Title size (mobile)", "min": 20, "max": 36, "step": 1, "unit": "px", "default": 24 },
     { "type": "range", "id": "hero_h", "label": "Hero height (desktop)", "min": 220, "max": 420, "step": 10, "unit": "px", "default": 300 },
-    { "type": "range", "id": "max_width", "label": "Page width", "min": 1000, "max": 1600, "step": 20, "unit": "px", "default": 1400 }
+    { "type": "range", "id": "max_width", "label": "Page width", "min": 1000, "max": 1600, "step": 20, "unit": "px", "default": 1400 },
+    { "type": "header", "content": "Legacy (only when no blocks)" },
+    { "type": "link_list", "id": "menu", "label": "Menu for breadcrumb", "default": "main-menu" },
+    { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true },
+    { "type": "text", "id": "home_label", "label": "Home label", "default": "Home" },
+    { "type": "textarea", "id": "fallback_intro", "label": "Fallback intro" },
+    { "type": "range", "id": "fallback_words", "label": "Description word limit", "min": 10, "max": 50, "step": 2, "default": 26 },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
+    { "type": "text", "id": "count_label", "label": "Count label", "default": "products" },
+    { "type": "select", "id": "card_count", "label": "Card count", "options": [{ "value": "3", "label": "3" }, { "value": "4", "label": "4" }], "default": "4" },
+    { "type": "checkbox", "id": "rotate", "label": "Tilt cards", "default": true },
+    { "type": "checkbox", "id": "show_price", "label": "Show price on cards", "default": false },
+    { "type": "checkbox", "id": "breadcrumb_schema", "label": "BreadcrumbList schema (legacy)", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "breadcrumb",
+      "name": "Breadcrumb",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show", "label": "Show breadcrumb", "default": true },
+        { "type": "link_list", "id": "menu", "label": "Menu for parent link", "default": "main-menu" },
+        { "type": "text", "id": "home_label", "label": "Home label", "default": "Home" },
+        { "type": "checkbox", "id": "add_schema", "label": "Add BreadcrumbList structured data", "default": true }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "use_collection_title", "label": "Use collection title", "default": true },
+        { "type": "text", "id": "custom_title", "label": "Custom title", "info": "Overrides collection title when filled." },
+        { "type": "checkbox", "id": "show_underline", "label": "Show orange underline", "default": true }
+      ]
+    },
+    {
+      "type": "intro",
+      "name": "Short intro",
+      "limit": 1,
+      "settings": [
+        { "type": "textarea", "id": "custom_intro", "label": "Custom intro text", "info": "Highest priority when filled." },
+        { "type": "checkbox", "id": "use_metafield", "label": "Use Hero intro metafield", "default": true, "info": "Collection metafield custom.hero_intro" },
+        { "type": "checkbox", "id": "use_description", "label": "Fallback to collection description", "default": true },
+        { "type": "range", "id": "fallback_words", "label": "Description word limit", "min": 10, "max": 50, "step": 2, "default": 26 },
+        { "type": "text", "id": "empty_hint", "label": "Placeholder in editor", "default": "Add intro text or enable metafield / description." }
+      ]
+    },
+    {
+      "type": "product_count",
+      "name": "Product count badge",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show", "label": "Show count", "default": true },
+        { "type": "text", "id": "count_label", "label": "Label after number", "default": "products" }
+      ]
+    },
+    {
+      "type": "product_cards",
+      "name": "Product cards (right)",
+      "limit": 1,
+      "settings": [
+        { "type": "select", "id": "source", "label": "Image source", "options": [
+          { "value": "collection", "label": "From this collection (automatic)" },
+          { "value": "manual", "label": "Manual — add Card blocks below" }
+        ], "default": "collection" },
+        { "type": "select", "id": "card_count", "label": "Number of cards", "options": [{ "value": "3", "label": "3" }, { "value": "4", "label": "4" }], "default": "4" },
+        { "type": "checkbox", "id": "rotate", "label": "Tilt cards (fanned look)", "default": true },
+        { "type": "checkbox", "id": "show_price", "label": "Show price on cards", "default": false }
+      ]
+    },
+    {
+      "type": "card",
+      "name": "Card image",
+      "limit": 4,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product (uses its image & link)" },
+        { "type": "image_picker", "id": "image", "label": "Or custom image" },
+        { "type": "url", "id": "link", "label": "Link (if using custom image)" }
+      ]
+    }
   ],
   "enabled_on": { "templates": ["collection"] },
-  "presets": [{ "name": "DTex collection hero" }]
+  "presets": [
+    {
+      "name": "DTex collection hero",
+      "blocks": [
+        { "type": "breadcrumb" },
+        { "type": "title" },
+        { "type": "intro" },
+        { "type": "product_count" },
+        { "type": "product_cards" }
+      ]
+    }
+  ]
 }
 {% endschema %}

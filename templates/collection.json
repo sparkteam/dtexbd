@@ -117,7 +117,74 @@
     },
     "dtex-hero": {
       "type": "dtex-collection-hero",
-      "settings": {}
+      "blocks": {
+        "dch-breadcrumb": {
+          "type": "breadcrumb",
+          "settings": {
+            "show": true,
+            "menu": "main-menu",
+            "home_label": "Home",
+            "add_schema": true
+          }
+        },
+        "dch-title": {
+          "type": "title",
+          "settings": {
+            "use_collection_title": true,
+            "custom_title": "",
+            "show_underline": true
+          }
+        },
+        "dch-intro": {
+          "type": "intro",
+          "settings": {
+            "custom_intro": "",
+            "use_metafield": true,
+            "use_description": true,
+            "fallback_words": 26,
+            "empty_hint": "Add intro text or enable metafield / description."
+          }
+        },
+        "dch-count": {
+          "type": "product_count",
+          "settings": {
+            "show": true,
+            "count_label": "products"
+          }
+        },
+        "dch-cards": {
+          "type": "product_cards",
+          "settings": {
+            "source": "collection",
+            "card_count": "4",
+            "rotate": true,
+            "show_price": false
+          }
+        }
+      },
+      "block_order": [
+        "dch-breadcrumb",
+        "dch-title",
+        "dch-intro",
+        "dch-count",
+        "dch-cards"
+      ],
+      "settings": {
+        "border_color": "#ffffff",
+        "border_w": 6,
+        "card_h": 220,
+        "card_h_mobile": 130,
+        "focus_y": 50,
+        "bg_start": "#eef8f1",
+        "bg_end": "#fff1e8",
+        "text": "#1f3b2c",
+        "accent": "#2e9e4f",
+        "accent2": "#f26a21",
+        "title_size": 36,
+        "title_size_mobile": 24,
+        "hero_h": 300,
+        "max_width": 1400
+      }
     },
     "dtex-seo-text": {
       "type": "dtex-collection-content",
